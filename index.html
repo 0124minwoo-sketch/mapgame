@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>체육관 보물찾기 - 실시간 센서 독도법 게임</title>
+  <style>
+    /* =========================================================
+       기본 디자인 변수 및 초기화 (스마트폰 & 크롬북 대응)
+       ========================================================= */
+    :root {
+      --bg-main: #f1f5f9;
+      --bg-card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warn: #ea580c;
+      --warn-bg: #ffedd5;
+      --danger: #dc2626;
+      --danger-dark: #b91c1c;
+      --danger-bg: #fee2e2;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #cbd5e1;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 36px;
+      overscroll-behavior-y: contain;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.1s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       상단 헤더
+       ========================================================= */
+    .top-header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .top-header h1 {
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* =========================================================
+       메인 컨테이너 & 카드
+       ========================================================= */
+    .container {
+      max-width: 680px;
+      margin: 16px auto;
+      padding: 0 12px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #1e3a8a;
+    }
+
+    /* =========================================================
+       버튼 공통
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.32);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      border-radius: 10px;
+    }
+
+    .btn-lg {
+      padding: 15px 22px;
+      font-size: 1.12rem;
+      width: 100%;
+    }
+
+    /* =========================================================
+       경고/안내 배너
+       ========================================================= */
+    .alert-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .alert-warn {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+    }
+
+    .alert-danger {
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #991b1b;
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e40af;
+    }
+
+    /* =========================================================
+       센서 권한 & 진단 패널 (시작 화면 핵심)
+       ========================================================= */
+    .sensor-panel {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sensor-panel.all-ready {
+      background: #f0fdf4;
+      border-color: #4ade80;
+    }
+
+    .sensor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .sensor-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sensor-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .sensor-live {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-wait { background: #e2e8f0; color: #475569; }
+    .badge-ok { background: #dcfce7; color: #15803d; }
+    .badge-err { background: #fee2e2; color: #b91c1c; }
+    .badge-warn { background: #fef3c7; color: #b45309; }
+
+    .motion-meter-wrap {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .meter-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #16a34a);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .meter-threshold {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #dc2626;
+      z-index: 2;
+    }
+
+    /* =========================================================
+       교사용 설정 영역
+       ========================================================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      width: 100%;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .radio-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .help-text {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================
+       학생용 시작 화면
+       ========================================================= */
+    .hero-box {
+      text-align: center;
+      padding: 6px 0 12px;
+    }
+
+    .hero-emoji {
+      font-size: 3rem;
+      margin-bottom: 6px;
+    }
+
+    .hero-box h2 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .hero-box p {
+      font-size: 0.94rem;
+      color: var(--text-sub);
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .rule-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .rule-label {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .rule-value {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      margin-top: 2px;
+    }
+
+    .team-input-box {
+      margin-bottom: 14px;
+    }
+
+    .team-input-box label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .team-input-box input {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    /* =========================================================
+       게임 진행 화면 - 상단 상태바
+       ========================================================= */
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .status-tile {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .status-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .status-val {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin-top: 2px;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-tile.timer-danger {
+      background: #fef2f2;
+      border-color: #ef4444;
+      animation: pulseBorder 1s infinite;
+    }
+
+    .status-tile.timer-danger .status-val {
+      color: var(--danger);
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+
+    /* =========================================================
+       실시간 나침반 + 미션 카드
+       ========================================================= */
+    .mission-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .mission-badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .step-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .step-chip {
+      flex: 1;
+      min-width: 90px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+      background: #f1f5f9;
+      color: #64748b;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .step-chip.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #2563eb;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+    }
+
+    .step-chip.done {
+      background: #dcfce7;
+      color: #15803d;
+      border-color: #86efac;
+      text-decoration: line-through;
+    }
+
+    /* 나침반 컨테이너 */
+    .compass-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 8px 14px;
+      border-radius: 16px;
+      border: 3px solid #cbd5e1;
+      background: #f8fafc;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      margin-bottom: 12px;
+    }
+
+    .compass-section.aligned {
+      background: #f0fdf4;
+      border-color: #16a34a;
+    }
+
+    .compass-section.misaligned {
+      background: #fff7ed;
+      border-color: #f97316;
+    }
+
+    .compass-status-pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .compass-section.aligned .compass-status-pill {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .compass-section.misaligned .compass-status-pill {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .compass-svg-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compass-pointer-top {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 18px solid #dc2626;
+      z-index: 5;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+    }
+
+    .compass-readout {
+      margin-top: 8px;
+      display: flex;
+      gap: 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .compass-readout strong {
+      color: var(--text-main);
+    }
+
+    /* 현재 이동 목표 & 진행률 바 */
+    .walk-tracker {
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .target-command {
+      text-align: center;
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+    }
+
+    .target-command .dir-highlight {
+      color: #2563eb;
+    }
+
+    .target-command .dist-highlight {
+      color: #d97706;
+    }
+
+    .progress-numbers {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .progress-big {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #16a34a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-pop {
+      animation: stepPop 0.25s ease;
+    }
+
+    @keyframes stepPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 22px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      border-radius: 999px;
+      transition: width 0.22s ease;
+    }
+
+    .wrong-dir-toast {
+      margin-top: 8px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* 테스트/시뮬레이션 보조 패널 (옵션) */
+    .sim-panel {
+      background: #f5f3ff;
+      border: 1.5px dashed #8b5cf6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .sim-panel-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #6d28d9;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .sim-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* 하단 보조 / 포기 버튼 */
+    .mission-footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       보물상자 개봉 모달 & 애니메이션
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 24px;
+      max-width: 440px;
+      width: 100%;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.32);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chest-visual {
+      font-size: 5.5rem;
+      line-height: 1.1;
+      margin: 10px 0 14px;
+      display: inline-block;
+      cursor: pointer;
+    }
+
+    .chest-shake {
+      animation: chestShake 0.75s ease-in-out infinite;
+    }
+
+    @keyframes chestShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.06); }
+      40% { transform: rotate(10deg) scale(1.06); }
+      60% { transform: rotate(-8deg) scale(1.04); }
+      80% { transform: rotate(8deg) scale(1.04); }
+    }
+
+    .reward-reveal {
+      animation: popIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .screen-shake {
+      animation: screenShake 0.45s ease-in-out;
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .modal-box.theme-monster {
+      background: linear-gradient(180deg, #fee2e2 0%, #ffffff 58%);
+      border: 3px solid #ef4444;
+    }
+
+    .modal-box.theme-empty {
+      background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 58%);
+      border: 3px solid #94a3b8;
+    }
+
+    .modal-box.theme-gem-1 {
+      background: linear-gradient(180deg, #fef3c7 0%, #ffffff 58%);
+      border: 3px solid #f59e0b;
+    }
+
+    .modal-box.theme-gem-2 {
+      background: linear-gradient(180deg, #f3e8ff 0%, #ffffff 58%);
+      border: 3px solid #a855f7;
+    }
+
+    .modal-box.theme-gem-3 {
+      background: linear-gradient(180deg, #dbeafe 0%, #ffffff 58%);
+      border: 3px solid #3b82f6;
+    }
+
+    .modal-box.theme-gem-4 {
+      background: linear-gradient(180deg, #ffe4e6 0%, #ffffff 58%);
+      border: 3px solid #f43f5e;
+    }
+
+    .modal-box.theme-gem-5 {
+      background: linear-gradient(180deg, #fef08a 0%, #dbeafe 42%, #ffffff 78%);
+      border: 4px solid #eab308;
+      box-shadow: 0 0 36px rgba(234, 179, 8, 0.55);
+    }
+
+    .rarity-tag {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .reward-emoji {
+      font-size: 5rem;
+      margin: 6px 0;
+      display: inline-block;
+    }
+
+    .legend-glow {
+      animation: legendFloat 1.1s ease-in-out infinite;
+    }
+
+    @keyframes legendFloat {
+      0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 10px #facc15); }
+      50% { transform: translateY(-7px) scale(1.1); filter: drop-shadow(0 0 22px #38bdf8); }
+    }
+
+    .reward-name {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .reward-score {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin: 6px 0 8px;
+    }
+
+    .score-plus { color: #16a34a; }
+    .score-minus { color: #dc2626; }
+    .score-zero { color: #64748b; }
+
+    .reward-desc {
+      font-size: 0.94rem;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+    }
+
+    /* =========================================================
+       최종 성적표 화면
+       ========================================================= */
+    .result-banner {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .result-score-big {
+      font-size: 3.2rem;
+      font-weight: 900;
+      color: #fde047;
+      margin: 6px 0;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box .num {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .collection-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .collection-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .history-list {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px;
+      background: #f8fafc;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      gap: 8px;
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    /* =========================================================
+       확인 모달
+       ========================================================= */
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .confirm-actions button { flex: 1; }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 300;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       상단 헤더
+       ========================================================= -->
+  <header class="top-header">
+    <h1>🧭 체육관 센서 보물찾기</h1>
+    <div class="header-actions">
+      <button type="button" class="btn-header" id="btnSoundToggle">🔊 소리 ON</button>
+      <button type="button" class="btn-header" id="btnToggleTeacher">⚙️ 교사 설정</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =========================================================
+         1. 교사용 설정 영역 (랜덤 미션 규칙 & 센서 설정)
+         ========================================================= -->
+    <section id="teacherPanel" class="card hidden">
+      <div class="card-title">⚙️ 교사용 설정 (자동 랜덤 미션 규칙)</div>
+      <div class="alert-box alert-info">
+        <strong>자동 랜덤 출제 모드:</strong> 미션을 일일이 입력할 필요 없이, 아래 규칙에 따라 제한시간 동안 <strong>방향과 거리가 매번 새롭게 자동 생성</strong>됩니다.
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="cfgTimeLimit">제한시간 (분)</label>
+          <input type="number" id="cfgTimeLimit" min="1" max="60" value="15" />
+        </div>
+
+        <div class="form-group">
+          <label>거리 표시 단위</label>
+          <div class="radio-group">
+            <label class="radio-chip">
+              <input type="radio" name="cfgUnit" value="걸음" checked /> 걸음 수 (걸음)
+            </label>
+            <label class="radio-chip">
+              <input type="radio" name="cfgUnit" value="m" /> 미터 (m)
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cfgStride">1걸음 평균 보폭 (m)</label>
+          <input type="number" id="cfgStride" min="0.3" max="1.2" step="0.05" value="0.65" />
+          <span class="help-text">미터(m) 모드 및 총 이동거리 계산에 사용 (초5 평균 약 0.65m)</span>
+        </div>
+
+        <div class="form-group">
+          <label for="cfgCompassType">출제할 방향 범위</label>
+          <select id="cfgCompassType">
+            <option value="4">4방위 (북 · 동 · 남 · 서)</option>
+            <option value="8">8방위 (북·북동·동·남동·남·남서·서·북서)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="cfgDirectionMode">방향 표기 방식</label>
+          <select id="cfgDirectionMode">
+            <option value="both">방위 이름 + 방위각 함께 (예: 북쪽 0°)</option>
+            <option value="cardinal">방위 이름만 (예: 북쪽)</option>
+            <option value="degree">방위각만 (예: 0°)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>미션당 이동 단계 수 (최소 ~ 최대)</label>
+          <div class="range-row">
+            <input type="number" id="cfgMinStepsCount" min="1" max="5" value="2" />
+            <span style="font-weight:800;">~</span>
+            <input type="number" id="cfgMaxStepsCount" min="1" max="5" value="3" />
+          </div>
+          <span class="help-text">예: 2~3단계면 2~3번 방향을 꺾어 이동 후 보물 발견</span>
+        </div>
+
+        <div class="form-group">
+          <label>단계별 거리 범위 (최소 ~ 최대)</label>
+          <div class="range-row">
+            <input type="number" id="cfgMinDist" min="2" max="50" value="5" />
+            <span style="font-weight:800;">~</span>
+            <input type="number" id="cfgMaxDist" min="2" max="50" value="10" />
+          </div>
+          <span class="help-text" id="distRangeHelp">현재 단위 기준 (예: 5 ~ 10걸음)</span>
+        </div>
+
+        <div class="form-group">
+          <label for="cfgAngleTolerance">방향 일치 허용 오차</label>
+          <select id="cfgAngleTolerance">
+            <option value="20">±20° (정밀 - 고난도)</option>
+            <option value="30" selected>±30° (보통 - 추천)</option>
+            <option value="40">±40° (여유 - 쉬움)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="cfgStepSensitivity">걸음 인식 감도</label>
+          <select id="cfgStepSensitivity">
+            <option value="high">민감 (살살 걸어도 인식)</option>
+            <option value="medium" selected>보통 (일반 걷기 추천)</option>
+            <option value="low">둔감 (흔들림 오감지 줄임)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="cfgGiveUpPenalty">미션 포기 시 감점</label>
+          <select id="cfgGiveUpPenalty">
+            <option value="0">0점 (감점 없음)</option>
+            <option value="-1">-1점 감점</option>
+            <option value="-2">-2점 감점</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="radio-chip" style="width: fit-content;">
+          <input type="checkbox" id="cfgSimMode" />
+          센서 없는 기기(PC/크롬북) 테스트용 수동 보조 버튼 표시
+        </label>
+        <span class="help-text">수업 중 스마트폰으로 실제 활동할 때는 체크를 해제해 두세요.</span>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" id="btnSaveSettings">💾 설정 저장</button>
+        <button type="button" class="btn btn-outline" id="btnResetSettings">🔄 기본값 복원</button>
+        <button type="button" class="btn btn-outline" id="btnCloseTeacher">닫기</button>
+      </div>
+
+      <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px;">
+        <summary style="font-weight:800; cursor:pointer; font-size:0.9rem;">📋 설정 코드 공유 (다른 기기에 그대로 적용)</summary>
+        <div style="margin-top:10px;">
+          <textarea id="jsonExchange" rows="3" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px; font-size:0.82rem;" placeholder="설정 JSON 코드가 여기에 표시됩니다."></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnExportJson">설정 코드 복사</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnImportJson">코드 불러오기</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- =========================================================
+         2. 학생용 시작 화면 (센서 권한 허용 + 진단 + 모둠 입력)
+         ========================================================= -->
+    <section id="startScreen" class="card">
+      <div class="hero-box">
+        <div class="hero-emoji">🧭💎</div>
+        <h2>실시간 센서 독도법 보물찾기</h2>
+        <p>스마트폰 나침반과 걸음 센서로 올바른 방향과 거리만큼 걸어가 보물상자를 발견하세요!</p>
+      </div>
+
+      <!-- HTTPS 경고 (비보안 컨텍스트일 때만 표시) -->
+      <div id="httpsWarning" class="alert-box alert-danger hidden">
+        <strong>⚠️ 보안 연결(HTTPS) 안내</strong><br />
+        스마트폰 브라우저에서는 <strong>HTTPS 주소</strong>로 접속해야 나침반과 걸음 센서가 작동합니다.<br />
+        현재 주소가 <code>file://</code> 또는 <code>http://</code>라면 센서 신호가 차단될 수 있습니다. (GitHub Pages, Netlify 등에 올려 접속하거나, PC 테스트 시 교사 설정에서 '수동 보조 버튼'을 켜주세요.)
+      </div>
+
+      <!-- 센서 권한 요청 & 상태 진단 패널 -->
+      <div id="sensorPanel" class="sensor-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <strong style="font-size:0.98rem; color:#1e3a8a;">📡 1단계: 스마트폰 센서 연결</strong>
+          <span class="badge badge-wait" id="overallSensorBadge">연결 대기</span>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg" id="btnRequestSensors" style="margin-bottom:10px;">
+          📡 센서 권한 허용 및 연결하기
+        </button>
+
+        <div class="sensor-row">
+          <div class="sensor-info">
+            <span class="sensor-name">🧭 나침반 센서 (방향 감지)</span>
+            <span class="sensor-live" id="diagCompassText">권한 버튼을 눌러 연결해 주세요.</span>
+          </div>
+          <span class="badge badge-wait" id="badgeCompass">대기</span>
+        </div>
+
+        <div class="sensor-row" style="margin-bottom:0;">
+          <div class="sensor-info">
+            <span class="sensor-name">👣 움직임 센서 (걸음 감지)</span>
+            <span class="sensor-live" id="diagMotionText">권한 버튼을 눌러 연결해 주세요.</span>
+          </div>
+          <span class="badge badge-wait" id="badgeMotion">대기</span>
+        </div>
+
+        <!-- 연결 후 표시되는 실시간 보정 & 걸음 테스트 영역 -->
+        <div id="sensorTestBox" class="motion-meter-wrap hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; font-weight:800;">
+            <span>🚶 제자리 걸음 테스트: <span id="diagStepCount" style="color:#16a34a;">0</span>걸음 감지됨</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCalibrateNorthStart" style="padding:4px 8px; font-size:0.78rem;">🧭 현재 방향을 북쪽으로</button>
+          </div>
+          <div class="meter-track">
+            <div class="meter-threshold" id="meterThresholdLine" style="left:45%;"></div>
+            <div class="meter-fill" id="meterFillBar"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:var(--text-sub); gap:6px; flex-wrap:wrap;">
+            <span>빨간 선을 넘으면 1걸음으로 인식됩니다.</span>
+            <span id="northOffsetInfo"></span>
+          </div>
+        </div>
+
+        <!-- 권한 거부 시 해결 안내 -->
+        <div id="permissionHelpBox" class="alert-box alert-warn hidden" style="margin-top:10px; margin-bottom:0;">
+          <strong>센서 권한이 거부되었거나 신호가 잡히지 않나요?</strong><br />
+          • <strong>아이폰(iOS):</strong> Safari 브라우저 탭을 완전히 닫고 새 탭에서 다시 접속한 뒤, 팝업에서 <strong>[허용]</strong>을 눌러주세요.<br />
+          • <strong>안드로이드:</strong> 크롬 주소창 왼쪽 아이콘 → [권한] → [동작 센서]를 허용해 주세요.<br />
+          • <strong>PC/크롬북(센서 없음):</strong> 아래 [시뮬레이션 모드로 시작]을 선택하거나 교사 설정에서 수동 보조 버튼을 켤 수 있습니다.
+        </div>
+      </div>
+
+      <!-- 현재 게임 규칙 요약 -->
+      <div class="rules-grid">
+        <div class="rule-item">
+          <div class="rule-label">제한시간</div>
+          <div class="rule-value" id="summaryTime">15분</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-label">미션 방식</div>
+          <div class="rule-value" id="summaryMission">무한 랜덤 (2~3단계)</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-label">거리 / 방향</div>
+          <div class="rule-value" id="summaryUnitDir">걸음 · 4방위</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-label">보물 점수</div>
+          <div class="rule-value">-5점 ~ +5점 랜덤</div>
+        </div>
+      </div>
+
+      <!-- 모둠 이름 입력 및 시작 -->
+      <div class="team-input-box">
+        <label for="teamNameInput">🚩 2단계: 모둠 이름 입력</label>
+        <input type="text" id="teamNameInput" placeholder="예: 1모둠, 독수리팀" maxlength="20" />
+      </div>
+
+      <button type="button" class="btn btn-accent btn-lg" id="btnStartGame">
+        🚀 보물찾기 시작!
+      </button>
+
+      <div id="simStartWrap" class="hidden" style="margin-top:10px; text-align:center;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnStartSimMode">
+          💻 센서 없는 기기(PC) 시뮬레이션 모드로 체험하기
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. 게임 진행 화면
+         ========================================================= -->
+    <section id="gameScreen" class="hidden">
+      <!-- 상단 상태바 -->
+      <div class="status-bar">
+        <div class="status-tile">
+          <div class="status-label">모둠</div>
+          <div class="status-val" id="hudTeam">-</div>
+        </div>
+        <div class="status-tile" id="hudTimerTile">
+          <div class="status-label">남은 시간</div>
+          <div class="status-val" id="hudTimer">15:00</div>
+        </div>
+        <div class="status-tile">
+          <div class="status-label">현재 점수</div>
+          <div class="status-val" id="hudScore">0점</div>
+        </div>
+        <div class="status-tile">
+          <div class="status-label">찾은 보물</div>
+          <div class="status-val" id="hudFound">0개</div>
+        </div>
+      </div>
+
+      <!-- 메인 미션 카드 -->
+      <div class="card">
+        <div class="mission-header">
+          <span class="mission-badge" id="missionNumberBadge">미션 #1</span>
+          <span style="font-size:0.84rem; font-weight:800; color:var(--text-sub);" id="stepProgressBadge">1 / 2단계</span>
+        </div>
+
+        <!-- 단계별 진행 칩 -->
+        <div class="step-chips" id="stepChipsContainer"></div>
+
+        <!-- 실시간 나침반 섹션 -->
+        <div id="compassSection" class="compass-section misaligned">
+          <div id="compassStatusPill" class="compass-status-pill">🧭 목표 방향으로 몸을 돌려주세요</div>
+
+          <div class="compass-svg-wrap">
+            <div class="compass-pointer-top" title="내가 바라보는 방향"></div>
+            <svg id="compassSvg" viewBox="0 0 220 220" width="210" height="210" aria-label="실시간 나침반">
+              <!-- 외곽 원 -->
+              <circle cx="110" cy="110" r="102" fill="#ffffff" stroke="#94a3b8" stroke-width="4" />
+              <!-- 회전하는 나침반 다이얼 그룹 -->
+              <g id="compassDial" transform="rotate(0 110 110)">
+                <!-- 목표 허용 부채꼴 (JS에서 경로 동적 생성) -->
+                <path id="targetSectorPath" d="" fill="rgba(22, 163, 74, 0.24)" stroke="#16a34a" stroke-width="2" />
+                <!-- 목표 중심선 화살표 -->
+                <g id="targetArrowGroup" transform="rotate(0 110 110)">
+                  <line x1="110" y1="110" x2="110" y2="24" stroke="#16a34a" stroke-width="5" stroke-linecap="round" />
+                  <polygon points="110,14 101,32 119,32" fill="#16a34a" />
+                </g>
+                <!-- 눈금 및 방위 글자 -->
+                <g stroke="#cbd5e1" stroke-width="2">
+                  <line x1="110" y1="12" x2="110" y2="22" />
+                  <line x1="208" y1="110" x2="198" y2="110" />
+                  <line x1="110" y1="208" x2="110" y2="198" />
+                  <line x1="12" y1="110" x2="22" y2="110" />
+                  <line x1="179" y1="41" x2="172" y2="48" />
+                  <line x1="179" y1="179" x2="172" y2="172" />
+                  <line x1="41" y1="179" x2="48" y2="172" />
+                  <line x1="41" y1="41" x2="48" y2="48" />
+                </g>
+                <text x="110" y="42" text-anchor="middle" font-size="18" font-weight="900" fill="#dc2626">북 N</text>
+                <text x="182" y="116" text-anchor="middle" font-size="15" font-weight="800" fill="#334155">동</text>
+                <text x="110" y="191" text-anchor="middle" font-size="15" font-weight="800" fill="#334155">남</text>
+                <text x="38" y="116" text-anchor="middle" font-size="15" font-weight="800" fill="#334155">서</text>
+              </g>
+              <!-- 중앙 고정 기기 아이콘 -->
+              <circle cx="110" cy="110" r="14" fill="#1e3a8a" />
+              <circle cx="110" cy="110" r="5" fill="#ffffff" />
+            </svg>
+          </div>
+
+          <div class="compass-readout">
+            <span>현재 방향: <strong id="liveHeadingText">--°</strong></span>
+            <span>목표 방향: <strong id="targetHeadingText">--°</strong></span>
+          </div>
+        </div>
+
+        <!-- 걸음 / 거리 추적 패널 -->
+        <div class="walk-tracker">
+          <div class="target-command" id="currentCommandText">
+            <span class="dir-highlight">북쪽 (0°)</span>으로 <span class="dist-highlight">6걸음</span> 이동!
+          </div>
+
+          <div class="progress-numbers">
+            <div class="progress-big" id="progressBigWrap">
+              <span id="footprintIcon">👣</span>
+              <span id="walkCurrentText">0</span>
+              <span style="font-size:1rem; color:var(--text-sub); font-weight:800;">/ <span id="walkTargetText">6걸음</span></span>
+            </div>
+            <span style="font-size:0.9rem; font-weight:900; color:#2563eb;" id="walkPercentText">0%</span>
+          </div>
+
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="walkProgressBar"></div>
+          </div>
+
+          <div id="wrongDirToast" class="wrong-dir-toast hidden">
+            ⚠️ 방향이 맞지 않아 걸음이 기록되지 않았어요! 먼저 초록색 목표 방향으로 몸을 돌리세요.
+          </div>
+        </div>
+
+        <!-- 테스트/시뮬레이션 수동 조작 패널 (옵션 활성화 시 표시) -->
+        <div id="simControlPanel" class="sim-panel hidden">
+          <div class="sim-panel-title">💻 테스트 / 시뮬레이션 보조 도구</div>
+          <div class="sim-controls">
+            <button type="button" class="btn btn-outline btn-sm" id="btnSimTurnLeft">↺ -15°</button>
+            <button type="button" class="btn btn-success btn-sm" id="btnSimAlign">🎯 목표 방향 맞춤</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnSimTurnRight">↻ +15°</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSimStep">👣 +1걸음 걷기</button>
+          </div>
+        </div>
+
+        <!-- 하단 영점 보정 & 포기 버튼 -->
+        <div class="mission-footer-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="btnCalibrateNorthGame">🧭 북쪽 맞추기</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnGiveUp" style="color:#b91c1c; border-color:#fca5a5;">
+            🏳️ 이 미션 포기하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. 최종 성적표 화면
+         ========================================================= -->
+    <section id="resultScreen" class="card hidden">
+      <div class="result-banner">
+        <div style="font-size:1rem; opacity:0.9;">🏁 제한시간 종료! 탐험 완료</div>
+        <h2 id="resTeamName" style="font-size:1.55rem; margin-top:4px;">1모둠</h2>
+        <div class="result-score-big" id="resFinalScore">0점</div>
+        <div style="font-size:0.9rem; opacity:0.92;">수고했어요! 우리 모둠의 독도법 탐험 결과입니다.</div>
+      </div>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <div class="num" id="resFoundCount">0개</div>
+          <div class="lbl">발견한 보물상자</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="resGiveUpCount">0회</div>
+          <div class="lbl">포기한 미션</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="resTotalSteps">0걸음</div>
+          <div class="lbl">총 올바른 걸음 수</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="resTotalMeters">0.0m</div>
+          <div class="lbl">총 이동 거리 (추정)</div>
+        </div>
+      </div>
+
+      <div class="card-title" style="font-size:1.05rem;">💎 획득한 보석 &amp; 만난 몬스터</div>
+      <div class="collection-grid" id="resCollectionGrid"></div>
+
+      <div class="card-title" style="font-size:1.05rem;">📜 탐험 기록</div>
+      <div class="history-list" id="resHistoryList"></div>
+
+      <div style="margin-top:18px;">
+        <button type="button" class="btn btn-primary btn-lg" id="btnRestartGame">
+          🔄 다시 시작하기
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       보물상자 개봉 모달
+       ========================================================= -->
+  <div id="chestModal" class="modal-overlay hidden">
+    <div id="chestModalBox" class="modal-box">
+      <!-- 상자 열기 전 단계 -->
+      <div id="chestClosedView">
+        <span class="badge badge-ok" style="font-size:0.9rem; padding:6px 14px; margin-bottom:8px;">🎉 목표 지점 도착!</span>
+        <h3 style="font-size:1.45rem; font-weight:900; color:#1e3a8a;">보물상자를 발견했어요!</h3>
+        <div class="chest-visual chest-shake" id="closedChestEmoji">🎁</div>
+        <p style="font-size:0.95rem; color:var(--text-sub); margin-bottom:18px;">
+          상자 안에 희귀 보석이 들어있을까요, 몬스터가 숨어있을까요?<br />
+          상자를 눌러 열어보세요!
+        </p>
+        <button type="button" class="btn btn-accent btn-lg" id="btnOpenChest">
+          ✨ 보물상자 열기!
+        </button>
+      </div>
+
+      <!-- 상자 연 후 보상 결과 단계 -->
+      <div id="chestOpenedView" class="hidden reward-reveal">
+        <div class="rarity-tag" id="rewardRarityTag">희귀 보석</div>
+        <div>
+          <span class="reward-emoji" id="rewardEmoji">💎</span>
+        </div>
+        <div class="reward-name" id="rewardName">무지개 다이아몬드</div>
+        <div class="reward-score score-plus" id="rewardScore">+5점</div>
+        <p class="reward-desc" id="rewardDesc">최고의 행운이에요!</p>
+        <button type="button" class="btn btn-primary btn-lg" id="btnNextMission">
+          🧭 다음 보물 찾으러 가기!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       커스텀 확인 모달 (포기 / 초기화 등)
+       ========================================================= -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <h3 id="confirmTitle" style="font-size:1.25rem; font-weight:900; margin-bottom:8px;">확인</h3>
+      <p id="confirmMessage" style="font-size:0.95rem; color:var(--text-sub);"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" id="btnConfirmCancel">취소</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastEl" class="toast hidden"></div>
+
+  <script>
+    /* =====================================================================
+       [교사 수정 가능 영역] 점수별 보석 / 몬스터 설정 (-5점 ~ +5점)
+       ===================================================================== */
+    const REWARDS = {
+      "-5": {
+        score: -5, type: "monster", rarity: "최강 몬스터", tagColor: "#991b1b", theme: "theme-monster",
+        emoji: "🐉", name: "불 뿜는 드래곤",
+        desc: "화르륵! 잠자던 전설의 드래곤을 깨워버렸어요! 점수를 크게 잃었어요."
+      },
+      "-4": {
+        score: -4, type: "monster", rarity: "함정 몬스터", tagColor: "#b91c1c", theme: "theme-monster",
+        emoji: "👹", name: "함정 미믹 상자",
+        desc: "으아악! 보물상자가 아니라 괴물 미믹이었어요!"
+      },
+      "-3": {
+        score: -3, type: "monster", rarity: "위험 몬스터", tagColor: "#dc2626", theme: "theme-monster",
+        emoji: "💀", name: "성난 해골 병사",
+        desc: "덜그럭! 해골 병사가 보물을 지키며 쫓아왔어요!"
+      },
+      "-2": {
+        score: -2, type: "monster", rarity: "방해 몬스터", tagColor: "#ef4444", theme: "theme-monster",
+        emoji: "🦇", name: "동굴 박쥐 떼",
+        desc: "후다닥! 상자에서 박쥐 떼가 쏟아져 나와 깜짝 놀랐어요!"
+      },
+      "-1": {
+        score: -1, type: "monster", rarity: "장난 몬스터", tagColor: "#f87171", theme: "theme-monster",
+        emoji: "👾", name: "장난꾸러기 슬라임",
+        desc: "에잇! 슬라임이 점수를 1점 슬쩍 가져갔어요!"
+      },
+      "0": {
+        score: 0, type: "empty", rarity: "꽝", tagColor: "#64748b", theme: "theme-empty",
+        emoji: "🕸️", name: "거미줄만 가득한 빈 상자",
+        desc: "아쉽지만 텅 빈 상자네요. 다음 보물상자를 노려봐요!"
+      },
+      "1": {
+        score: 1, type: "gem", rarity: "일반 보물", tagColor: "#d97706", theme: "theme-gem-1",
+        emoji: "🪙", name: "반짝이는 금화",
+        desc: "좋아요! 반짝이는 금화를 손에 넣었어요!"
+      },
+      "2": {
+        score: 2, type: "gem", rarity: "고급 보석", tagColor: "#9333ea", theme: "theme-gem-2",
+        emoji: "🔮", name: "신비한 자수정",
+        desc: "멋져요! 보랏빛으로 빛나는 신비한 자수정이에요!"
+      },
+      "3": {
+        score: 3, type: "gem", rarity: "희귀 보석", tagColor: "#2563eb", theme: "theme-gem-3",
+        emoji: "🔷", name: "푸른 사파이어",
+        desc: "대단해요! 바다처럼 깊은 빛의 희귀 사파이어를 찾았어요!"
+      },
+      "4": {
+        score: 4, type: "gem", rarity: "영웅 보석", tagColor: "#e11d48", theme: "theme-gem-4",
+        emoji: "♦️", name: "빛나는 루비",
+        desc: "우와! 아주 귀한 영웅 등급 루비를 발견했어요!"
+      },
+      "5": {
+        score: 5, type: "gem", rarity: "★ 전설 보석 ★", tagColor: "#ca8a04", theme: "theme-gem-5",
+        emoji: "💎", name: "무지개 다이아몬드",
+        desc: "최고의 행운!! 눈부신 전설의 다이아몬드를 획득했어요!"
+      }
+    };
+
+    /* =====================================================================
+       방향 메타데이터 (4방위 & 8방위)
+       ===================================================================== */
+    const DIRECTIONS = {
+      N:  { key: "N",  label: "북쪽",   short: "북",   deg: 0,   dx: 0,      dy: 1 },
+      NE: { key: "NE", label: "북동쪽", short: "북동", deg: 45,  dx: 0.707,  dy: 0.707 },
+      E:  { key: "E",  label: "동쪽",   short: "동",   deg: 90,  dx: 1,      dy: 0 },
+      SE: { key: "SE", label: "남동쪽", short: "남동", deg: 135, dx: 0.707,  dy: -0.707 },
+      S:  { key: "S",  label: "남쪽",   short: "남",   deg: 180, dx: 0,      dy: -1 },
+      SW: { key: "SW", label: "남서쪽", short: "남서", deg: 225, dx: -0.707, dy: -0.707 },
+      W:  { key: "W",  label: "서쪽",   short: "서",   deg: 270, dx: -1,     dy: 0 },
+      NW: { key: "NW", label: "북서쪽", short: "북서", deg: 315, dx: -0.707, dy: 0.707 }
+    };
+
+    const DIRS_4 = ["N", "E", "S", "W"];
+    const DIRS_8 = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+
+    // 걸음 감도별 가속도 피크 임계값 (m/s^2)
+    const SENSITIVITY_THRESHOLD = {
+      high: 1.15,
+      medium: 1.65,
+      low: 2.35
+    };
+
+    /* =====================================================================
+       기본 설정 및 localStorage 관리
+       ===================================================================== */
+    const STORAGE_KEY = "gym_treasure_sensor_v3";
+
+    const DEFAULT_SETTINGS = {
+      timeLimitMin: 15,
+      unit: "걸음",           // "걸음" | "m"
+      strideLength: 0.65,     // 초5 평균 보폭(m)
+      compassType: "4",       // "4" | "8"
+      directionMode: "both",  // "both" | "cardinal" | "degree"
+      minStepsCount: 2,       // 미션당 최소 단계 수
+      maxStepsCount: 3,       // 미션당 최대 단계 수
+      minDist: 5,             // 단계별 최소 거리 (걸음 또는 m)
+      maxDist: 10,            // 단계별 최대 거리 (걸음 또는 m)
+      angleTolerance: 30,     // 방향 일치 허용 오차 (±도)
+      stepSensitivity: "medium", // "high" | "medium" | "low"
+      giveUpPenalty: 0,       // 0 | -1 | -2
+      simMode: false          // 센서 없는 PC 테스트 보조 버튼
+    };
+
+    let settings = loadSettings();
+    let soundEnabled = true;
+    let wakeLockObj = null;
+
+    /* =====================================================================
+       센서 상태 및 실시간 추적 객체
+       ===================================================================== */
+    const sensor = {
+      permissionRequested: false,
+      compassPerm: "wait",    // wait | granted | denied | not-required
+      motionPerm: "wait",     // wait | granted | denied | not-required
+      compassReceiving: false,
+      motionReceiving: false,
+      isAbsoluteCompass: false,
+      listenersAttached: false,
+
+      rawHeading: null,       // 원시 방위각 (0~359.9)
+      northOffset: 0,         // 사용자가 맞춘 북쪽 영점 보정값
+      smoothHeading: null,    // 부드럽게 필터링된 최종 방위각
+
+      // 걸음 감지(만보기) 필터 상태
+      gravityAvg: 9.81,
+      lastStepTime: 0,
+      stepArmed: true,        // 피크 후 하강 대기 플래그
+      diagStepCount: 0,       // 시작 화면 테스트 걸음 수
+      latestAccelDelta: 0,
+
+      // 시뮬레이션 모드 가상 방위각
+      simActive: false,
+      simHeading: 0
+    };
+
+    /* =====================================================================
+       게임 진행 상태 객체
+       ===================================================================== */
+    const game = {
+      active: false,
+      chestOpenPending: false, // 보물상자 모달 열려있는 동안 걸음 무시
+      pendingTimeUp: false,
+      teamName: "",
+      remainingSec: 0,
+      timerInterval: null,
+
+      score: 0,
+      foundCount: 0,
+      giveUpCount: 0,
+      totalValidSteps: 0,
+
+      missionNumber: 0,
+      currentMission: null,   // { id, steps: [{ dir, targetValue, targetSteps, doneSteps }] }
+      currentStepIdx: 0,
+
+      collection: {},
+      history: []
+    };
+
+    let confirmCallback = null;
+    let wrongDirToastTimer = null;
+    let toastTimer = null;
+
+    /* =====================================================================
+       오프라인 Web Audio API 효과음 + 진동 피드백
+       ===================================================================== */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", startOffset = 0, volume = 0.14) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      if (kind === "step") {
+        playTone(620, 0.06, "sine", 0, 0.1);
+      } else if (kind === "wrongDir") {
+        playTone(210, 0.12, "triangle", 0, 0.09);
+      } else if (kind === "stepDone") {
+        playTone(523.25, 0.1, "triangle", 0, 0.14);
+        playTone(659.25, 0.12, "triangle", 0.09, 0.14);
+        playTone(783.99, 0.18, "triangle", 0.18, 0.14);
+      } else if (kind === "chestFound") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, 0.16, "triangle", idx * 0.08, 0.16);
+        });
+      } else if (kind === "gem") {
+        playTone(523.25, 0.14, "triangle", 0);
+        playTone(659.25, 0.14, "triangle", 0.1);
+        playTone(783.99, 0.18, "triangle", 0.2);
+        playTone(1046.5, 0.32, "triangle", 0.3);
+      } else if (kind === "legend") {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+          playTone(f, 0.22, "triangle", idx * 0.08, 0.17);
+        });
+      } else if (kind === "monster") {
+        playTone(190, 0.2, "sawtooth", 0, 0.14);
+        playTone(145, 0.25, "sawtooth", 0.15, 0.14);
+        playTone(110, 0.35, "sawtooth", 0.3, 0.14);
+      } else if (kind === "empty") {
+        playTone(392, 0.15, "sine", 0, 0.1);
+        playTone(330, 0.25, "sine", 0.15, 0.1);
+      } else if (kind === "finish") {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, 0.25, "sine", idx * 0.12, 0.15);
+        });
+      }
+    }
+
+    function vibrateDevice(pattern) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLockObj = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (wakeLockObj) {
+          wakeLockObj.release();
+          wakeLockObj = null;
+        }
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       유틸리티 함수
+       ===================================================================== */
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function showToast(msg) {
+      const el = $("toastEl");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function normalizeDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    // 현재 각도에서 목표 각도까지의 부호 있는 최단 회전각 (-180 ~ +180)
+    // 양수(+): 오른쪽(시계방향)으로 회전 필요, 음수(-): 왼쪽(반시계방향)으로 회전 필요
+    function getSignedAngleDiff(currentDeg, targetDeg) {
+      return ((targetDeg - currentDeg + 540) % 360) - 180;
+    }
+
+    function headingToKoreanName(deg) {
+      const idx = Math.round(normalizeDeg(deg) / 45) % 8;
+      const names = ["북", "북동", "동", "남동", "남", "남서", "서", "북서"];
+      return names[idx];
+    }
+
+    function formatDirection(dirKey) {
+      const d = DIRECTIONS[dirKey];
+      if (settings.directionMode === "cardinal") return d.label;
+      if (settings.directionMode === "degree") return `${d.deg}°`;
+      return `${d.label} (${d.deg}°)`;
+    }
+
+    function formatDistance(val) {
+      return settings.unit === "m" ? `${val}m` : `${val}걸음`;
+    }
+
+    function formatTime(totalSec) {
+      const m = Math.floor(Math.max(0, totalSec) / 60);
+      const s = Math.max(0, totalSec) % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    /* =====================================================================
+       설정 저장 / 불러오기
+       ===================================================================== */
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      } catch (e) {}
+    }
+
+    function populateTeacherForm() {
+      $("cfgTimeLimit").value = settings.timeLimitMin;
+      document.querySelectorAll('input[name="cfgUnit"]').forEach(r => {
+        r.checked = (r.value === settings.unit);
+      });
+      $("cfgStride").value = settings.strideLength;
+      $("cfgCompassType").value = settings.compassType;
+      $("cfgDirectionMode").value = settings.directionMode;
+      $("cfgMinStepsCount").value = settings.minStepsCount;
+      $("cfgMaxStepsCount").value = settings.maxStepsCount;
+      $("cfgMinDist").value = settings.minDist;
+      $("cfgMaxDist").value = settings.maxDist;
+      $("cfgAngleTolerance").value = String(settings.angleTolerance);
+      $("cfgStepSensitivity").value = settings.stepSensitivity;
+      $("cfgGiveUpPenalty").value = String(settings.giveUpPenalty);
+      $("cfgSimMode").checked = !!settings.simMode;
+      updateDistRangeHelp();
+    }
+
+    function updateDistRangeHelp() {
+      const checkedUnit = document.querySelector('input[name="cfgUnit"]:checked')?.value || "걸음";
+      $("distRangeHelp").textContent = checkedUnit === "m"
+        ? "미터(m) 기준 (추천: 3 ~ 7m)"
+        : "걸음 수 기준 (추천: 5 ~ 10걸음)";
+    }
+
+    function readTeacherFormAndSave() {
+      const unit = document.querySelector('input[name="cfgUnit"]:checked')?.value || "걸음";
+      let minSC = Math.max(1, Math.min(5, parseInt($("cfgMinStepsCount").value, 10) || 2));
+      let maxSC = Math.max(1, Math.min(5, parseInt($("cfgMaxStepsCount").value, 10) || 3));
+      if (minSC > maxSC) [minSC, maxSC] = [maxSC, minSC];
+
+      let minD = Math.max(2, Math.min(50, parseInt($("cfgMinDist").value, 10) || 5));
+      let maxD = Math.max(2, Math.min(50, parseInt($("cfgMaxDist").value, 10) || 10));
+      if (minD > maxD) [minD, maxD] = [maxD, minD];
+
+      settings = {
+        timeLimitMin: Math.max(1, Math.min(60, parseInt($("cfgTimeLimit").value, 10) || 15)),
+        unit,
+        strideLength: Math.max(0.3, Math.min(1.2, parseFloat($("cfgStride").value) || 0.65)),
+        compassType: $("cfgCompassType").value,
+        directionMode: $("cfgDirectionMode").value,
+        minStepsCount: minSC,
+        maxStepsCount: maxSC,
+        minDist: minD,
+        maxDist: maxD,
+        angleTolerance: parseInt($("cfgAngleTolerance").value, 10) || 30,
+        stepSensitivity: $("cfgStepSensitivity").value || "medium",
+        giveUpPenalty: parseInt($("cfgGiveUpPenalty").value, 10) || 0,
+        simMode: $("cfgSimMode").checked
+      };
+
+      saveSettingsToStorage();
+      populateTeacherForm();
+      updateStartSummary();
+      updateMeterThresholdLine();
+      updateSimPanelVisibility();
+      showToast("교사 설정이 저장되었습니다!");
+    }
+
+    function updateStartSummary() {
+      $("summaryTime").textContent = `${settings.timeLimitMin}분`;
+      const stepRange = settings.minStepsCount === settings.maxStepsCount
+        ? `${settings.minStepsCount}단계`
+        : `${settings.minStepsCount}~${settings.maxStepsCount}단계`;
+      $("summaryMission").textContent = `무한 랜덤 (${stepRange})`;
+      $("summaryUnitDir").textContent = `${settings.unit} · ${settings.compassType}방위 (±${settings.angleTolerance}°)`;
+    }
+
+    function updateMeterThresholdLine() {
+      const th = SENSITIVITY_THRESHOLD[settings.stepSensitivity] || 1.65;
+      // 최대 게이지 표시 기준 4.0 m/s^2
+      const pct = Math.min(92, Math.round((th / 4.0) * 100));
+      $("meterThresholdLine").style.left = `${pct}%`;
+    }
+
+    /* =====================================================================
+       스마트폰 센서 권한 요청 & 실시간 이벤트 처리 (iOS / Android 완벽 대응)
+       ===================================================================== */
+    function checkSecureContext() {
+      if (!window.isSecureContext) {
+        $("httpsWarning").classList.remove("hidden");
+        $("simStartWrap").classList.remove("hidden");
+      }
+    }
+
+    async function requestAllSensorPermissions() {
+      // 사운드 컨텍스트도 사용자 제스처 시점에 미리 깨워둠
+      getAudioCtx();
+      sensor.permissionRequested = true;
+
+      const btn = $("btnRequestSensors");
+      btn.disabled = true;
+      btn.textContent = "📡 센서 권한 확인 중...";
+
+      // ★ 중요: iOS Safari에서는 사용자 클릭 핸들러 안에서 두 권한 요청을
+      // 동기적으로 동시에 시작해야 두 번째 팝업/권한이 제스처 만료로 차단되지 않음!
+      const needOrientPerm = (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function");
+      const needMotionPerm = (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function");
+
+      let orientPromise = Promise.resolve("not-required");
+      let motionPromise = Promise.resolve("not-required");
+
+      try {
+        if (needOrientPerm) {
+          orientPromise = DeviceOrientationEvent.requestPermission();
+        }
+      } catch (err) {
+        orientPromise = Promise.reject(err);
+      }
+
+      try {
+        if (needMotionPerm) {
+          motionPromise = DeviceMotionEvent.requestPermission();
+        }
+      } catch (err) {
+        motionPromise = Promise.reject(err);
+      }
+
+      const [orientRes, motionRes] = await Promise.allSettled([orientPromise, motionPromise]);
+
+      if (orientRes.status === "fulfilled") {
+        sensor.compassPerm = orientRes.value; // "granted" | "denied" | "not-required"
+      } else {
+        sensor.compassPerm = "denied";
+      }
+
+      if (motionRes.status === "fulfilled") {
+        sensor.motionPerm = motionRes.value;
+      } else {
+        sensor.motionPerm = "denied";
+      }
+
+      // 권한이 허용되었거나(iOS) 권한 요청이 불필요한 기기(Android)라면 리스너 즉시 부착
+      attachSensorListeners();
+      updateSensorDiagnosticsUI();
+
+      // 1.8초 뒤 실제 센서 신호 수신 여부 최종 점검
+      setTimeout(() => {
+        btn.disabled = false;
+        if (sensor.compassReceiving && sensor.motionReceiving) {
+          btn.textContent = "✅ 센서 연결 완료 (다시 확인하기)";
+          btn.className = "btn btn-success btn-lg";
+        } else {
+          btn.textContent = "📡 센서 권한 다시 요청하기";
+          btn.className = "btn btn-primary btn-lg";
+          if (!sensor.compassReceiving || !sensor.motionReceiving) {
+            $("permissionHelpBox").classList.remove("hidden");
+            $("simStartWrap").classList.remove("hidden");
+          }
+        }
+        updateSensorDiagnosticsUI();
+      }, 1800);
+    }
+
+    function attachSensorListeners() {
+      if (sensor.listenersAttached) return;
+      sensor.listenersAttached = true;
+
+      // Android 절대 방위 우선 리스너
+      if ("ondeviceorientationabsolute" in window) {
+        window.addEventListener("deviceorientationabsolute", handleOrientationEvent, true);
+      }
+      // 일반 방위 리스너 (iOS webkitCompassHeading 및 폴백)
+      window.addEventListener("deviceorientation", handleOrientationEvent, true);
+
+      // 움직임(가속도계) 리스너
+      window.addEventListener("devicemotion", handleMotionEvent, true);
+    }
+
+    function getScreenOrientationAngle() {
+      if (screen.orientation && typeof screen.orientation.angle === "number") {
+        return screen.orientation.angle;
+      }
+      if (typeof window.orientation === "number") {
+        return window.orientation;
+      }
+      return 0;
+    }
+
+    function handleOrientationEvent(event) {
+      let heading = null;
+
+      // 1) iOS Safari / WebKit: webkitCompassHeading (0=북, 시계방향 90=동)
+      if (typeof event.webkitCompassHeading === "number" && !isNaN(event.webkitCompassHeading)) {
+        heading = event.webkitCompassHeading;
+        sensor.isAbsoluteCompass = true;
+      }
+      // 2) Android Chrome deviceorientationabsolute 또는 absolute=true
+      else if (typeof event.alpha === "number" && event.alpha !== null) {
+        // 만약 이미 absolute 이벤트가 들어오고 있는데 비-absolute 이벤트가 중복으로 들어오면 무시
+        if (sensor.isAbsoluteCompass && event.type === "deviceorientation" && !event.absolute) {
+          return;
+        }
+        if (event.type === "deviceorientationabsolute" || event.absolute === true) {
+          sensor.isAbsoluteCompass = true;
+        }
+        const screenAngle = getScreenOrientationAngle();
+        heading = normalizeDeg(360 - event.alpha + screenAngle);
+      }
+
+      if (heading === null) return;
+
+      sensor.compassReceiving = true;
+      sensor.rawHeading = normalizeDeg(heading);
+
+      // 영점 보정 적용
+      const calibrated = normalizeDeg(sensor.rawHeading - sensor.northOffset);
+
+      // 원형 각도 부드러운 저역 통과 필터 (0°/360° 경계 튐 방지)
+      if (sensor.smoothHeading === null) {
+        sensor.smoothHeading = calibrated;
+      } else {
+        const diff = getSignedAngleDiff(sensor.smoothHeading, calibrated);
+        sensor.smoothHeading = normalizeDeg(sensor.smoothHeading + diff * 0.28);
+      }
+
+      updateSensorDiagnosticsUI();
+
+      if (game.active && !sensor.simActive) {
+        updateCompassUI();
+      }
+    }
+
+    function handleMotionEvent(event) {
+      const accG = event.accelerationIncludingGravity;
+      if (!accG || (accG.x === null && accG.y === null && accG.z === null)) return;
+
+      const x = accG.x || 0;
+      const y = accG.y || 0;
+      const z = accG.z || 0;
+      const mag = Math.sqrt(x * x + y * y + z * z);
+
+      // 센서 값이 완전히 0만 들어오는 가상 장치 걸러내기
+      if (mag === 0) return;
+
+      sensor.motionReceiving = true;
+
+      // 중력 기준선 동적 추적 (저역 통과 필터)
+      sensor.gravityAvg = sensor.gravityAvg * 0.90 + mag * 0.10;
+      const delta = mag - sensor.gravityAvg;
+      sensor.latestAccelDelta = Math.max(0, delta);
+
+      // 시작 화면 실시간 움직임 게이지 업데이트
+      const meterPct = Math.min(100, Math.round((sensor.latestAccelDelta / 4.0) * 100));
+      $("meterFillBar").style.width = `${meterPct}%`;
+
+      // 걸음 피크 감지 상태 머신
+      const threshold = SENSITIVITY_THRESHOLD[settings.stepSensitivity] || 1.65;
+      const now = Date.now();
+      const MIN_STEP_INTERVAL_MS = 340; // 최소 걸음 간격 (초당 3걸음 이상 쉐이킹 방지)
+
+      if (sensor.stepArmed && delta > threshold && (now - sensor.lastStepTime) > MIN_STEP_INTERVAL_MS) {
+        sensor.lastStepTime = now;
+        sensor.stepArmed = false;
+        onDetectedStep();
+      } else if (!sensor.stepArmed && delta < threshold * 0.35) {
+        sensor.stepArmed = true;
+      }
+
+      updateSensorDiagnosticsUI();
+    }
+
+    function onDetectedStep() {
+      // 시작 화면에서 테스트 중일 때
+      if (!game.active) {
+        sensor.diagStepCount += 1;
+        $("diagStepCount").textContent = sensor.diagStepCount;
+        playSound("step");
+        return;
+      }
+
+      // 게임 중 보물상자 팝업이 떠있으면 무시
+      if (game.chestOpenPending) return;
+
+      // 실제 센서 모드일 때만 걸음 처리
+      if (!sensor.simActive) {
+        processPlayerStep();
+      }
+    }
+
+    function calibrateNorthHere() {
+      if (sensor.rawHeading === null) {
+        showToast("먼저 나침반 센서를 연결해 주세요.");
+        return;
+      }
+      sensor.northOffset = sensor.rawHeading;
+      sensor.smoothHeading = 0;
+      showToast("현재 바라보는 방향을 북쪽(0°)으로 맞췄어요!");
+      updateSensorDiagnosticsUI();
+      if (game.active) updateCompassUI();
+    }
+
+    function updateSensorDiagnosticsUI() {
+      const cBadge = $("badgeCompass");
+      const mBadge = $("badgeMotion");
+      const oBadge = $("overallSensorBadge");
+      const panel = $("sensorPanel");
+
+      // 나침반 상태
+      if (sensor.compassPerm === "denied") {
+        cBadge.className = "badge badge-err";
+        cBadge.textContent = "권한 거부";
+        $("diagCompassText").textContent = "브라우저에서 나침반 권한이 차단되었습니다.";
+      } else if (sensor.compassReceiving && sensor.smoothHeading !== null) {
+        cBadge.className = "badge badge-ok";
+        cBadge.textContent = "연결됨 ✓";
+        const degInt = Math.round(sensor.smoothHeading);
+        const absLabel = sensor.isAbsoluteCompass ? "실제 방위" : "상대 방위(북쪽 맞추기 권장)";
+        $("diagCompassText").textContent = `현재: ${headingToKoreanName(degInt)} ${degInt}° (${absLabel})`;
+      } else if (sensor.permissionRequested) {
+        cBadge.className = "badge badge-warn";
+        cBadge.textContent = "신호 대기";
+        $("diagCompassText").textContent = "기기를 좌우로 살짝 돌려보세요.";
+      }
+
+      // 움직임(걸음) 상태
+      if (sensor.motionPerm === "denied") {
+        mBadge.className = "badge badge-err";
+        mBadge.textContent = "권한 거부";
+        $("diagMotionText").textContent = "브라우저에서 움직임 센서 권한이 차단되었습니다.";
+      } else if (sensor.motionReceiving) {
+        mBadge.className = "badge badge-ok";
+        mBadge.textContent = "연결됨 ✓";
+        $("diagMotionText").textContent = "걸음 감지 준비 완료! 제자리에서 걸어보세요.";
+      } else if (sensor.permissionRequested) {
+        mBadge.className = "badge badge-warn";
+        mBadge.textContent = "신호 대기";
+        $("diagMotionText").textContent = "기기를 가볍게 흔들어 신호를 확인하세요.";
+      }
+
+      // 테스트 박스 노출
+      if (sensor.compassReceiving || sensor.motionReceiving) {
+        $("sensorTestBox").classList.remove("hidden");
+        updateMeterThresholdLine();
+        $("northOffsetInfo").textContent = sensor.northOffset !== 0
+          ? `북쪽 보정됨 (${Math.round(sensor.northOffset)}°)`
+          : "";
+      }
+
+      // 종합 배지
+      if (sensor.compassReceiving && sensor.motionReceiving) {
+        oBadge.className = "badge badge-ok";
+        oBadge.textContent = "모두 연결 완료 ✓";
+        panel.classList.add("all-ready");
+        $("permissionHelpBox").classList.add("hidden");
+      } else if (sensor.compassPerm === "denied" || sensor.motionPerm === "denied") {
+        oBadge.className = "badge badge-err";
+        oBadge.textContent = "권한 필요";
+        panel.classList.remove("all-ready");
+        $("permissionHelpBox").classList.remove("hidden");
+      } else if (sensor.permissionRequested) {
+        oBadge.className = "badge badge-warn";
+        oBadge.textContent = "확인 중";
+        panel.classList.remove("all-ready");
+      }
+    }
+
+    /* =====================================================================
+       자동 랜덤 미션 생성 알고리즘 (체육관 동선 이탈 최소화)
+       ===================================================================== */
+    function generateRandomMission() {
+      const pool = settings.compassType === "8" ? DIRS_8 : DIRS_4;
+      const stepCount = randInt(settings.minStepsCount, settings.maxStepsCount);
+      const steps = [];
+
+      let posX = 0;
+      let posY = 0;
+      let prevDir = null;
+
+      for (let i = 0; i < stepCount; i++) {
+        // 직전 방향과 동일한 방향은 제외
+        let candidates = pool.filter(k => k !== prevDir);
+
+        // 만약 출발점에서 멀어졌다면, 중심으로 돌아오는 방향에 가중치를 줘서 체육관 벽 충돌 완화
+        const weighted = [];
+        candidates.forEach(k => {
+          const d = DIRECTIONS[k];
+          const nextDist = Math.hypot(posX + d.dx, posY + d.dy);
+          const currDist = Math.hypot(posX, posY);
+          // 정반대 유턴(180도)은 1개 가중치, 꺾는 방향/안쪽 방향은 가중치 높임
+          let weight = 2;
+          if (prevDir && Math.abs(getSignedAngleDiff(DIRECTIONS[prevDir].deg, d.deg)) > 165) {
+            weight = 1;
+          }
+          if (currDist > 1.2 && nextDist < currDist) {
+            weight += 2;
+          }
+          for (let w = 0; w < weight; w++) weighted.push(k);
+        });
+
+        const chosenDir = weighted[Math.floor(Math.random() * weighted.length)];
+        const targetValue = randInt(settings.minDist, settings.maxDist);
+
+        // 목표 걸음 수 계산 (m 단위면 보폭으로 환산)
+        const targetSteps = settings.unit === "m"
+          ? Math.max(2, Math.round(targetValue / settings.strideLength))
+          : targetValue;
+
+        steps.push({
+          dir: chosenDir,
+          targetValue,
+          targetSteps,
+          doneSteps: 0
+        });
+
+        posX += DIRECTIONS[chosenDir].dx * (targetValue / Math.max(1, settings.maxDist));
+        posY += DIRECTIONS[chosenDir].dy * (targetValue / Math.max(1, settings.maxDist));
+        prevDir = chosenDir;
+      }
+
+      game.missionNumber += 1;
+      return {
+        number: game.missionNumber,
+        steps
+      };
+    }
+
+    /* =====================================================================
+       게임 시작 / 미션 표시 / 실시간 나침반 & 걸음 진행
+       ===================================================================== */
+    function startGame(useSimMode = false) {
+      getAudioCtx();
+
+      const teamName = $("teamNameInput").value.trim() || "탐험대";
+      sensor.simActive = useSimMode || (settings.simMode && !sensor.compassReceiving && !sensor.motionReceiving);
+
+      // 실제 센서 모드인데 권한/연결이 안 되어 있으면 안내
+      if (!sensor.simActive && (!sensor.compassReceiving || !sensor.motionReceiving)) {
+        openConfirmModal(
+          "센서가 아직 연결되지 않았어요",
+          "먼저 [센서 권한 허용 및 연결하기]를 눌러 나침반과 걸음 센서를 켜야 합니다. 지금 바로 연결하거나, 센서 없는 기기라면 시뮬레이션 모드로 시작할까요?",
+          () => {
+            sensor.simActive = true;
+            launchGameCore(teamName);
+          },
+          "시뮬레이션으로 시작",
+          "돌아가서 연결하기"
+        );
+        return;
+      }
+
+      launchGameCore(teamName);
+    }
+
+    function launchGameCore(teamName) {
+      requestWakeLock();
+
+      game.active = true;
+      game.chestOpenPending = false;
+      game.pendingTimeUp = false;
+      game.teamName = teamName;
+      game.remainingSec = settings.timeLimitMin * 60;
+      game.score = 0;
+      game.foundCount = 0;
+      game.giveUpCount = 0;
+      game.totalValidSteps = 0;
+      game.missionNumber = 0;
+      game.collection = {};
+      game.history = [];
+
+      $("teacherPanel").classList.add("hidden");
+      $("startScreen").classList.add("hidden");
+      $("resultScreen").classList.add("hidden");
+      $("gameScreen").classList.remove("hidden");
+
+      updateSimPanelVisibility();
+      loadNextRandomMission();
+      updateHUD();
+      startTimer();
+    }
+
+    function updateSimPanelVisibility() {
+      const show = sensor.simActive || settings.simMode;
+      $("simControlPanel").classList.toggle("hidden", !show);
+    }
+
+    function startTimer() {
+      clearInterval(game.timerInterval);
+      game.timerInterval = setInterval(() => {
+        if (!game.active) return;
+        game.remainingSec -= 1;
+        updateHUD();
+
+        if (game.remainingSec <= 0) {
+          clearInterval(game.timerInterval);
+          if (game.chestOpenPending) {
+            game.pendingTimeUp = true;
+          } else {
+            finishGame();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateHUD() {
+      $("hudTeam").textContent = game.teamName;
+      $("hudTimer").textContent = formatTime(game.remainingSec);
+      $("hudScore").textContent = `${game.score}점`;
+      $("hudFound").textContent = `${game.foundCount}개`;
+
+      if (game.remainingSec <= 60 && game.remainingSec > 0) {
+        $("hudTimerTile").classList.add("timer-danger");
+      } else {
+        $("hudTimerTile").classList.remove("timer-danger");
+      }
+    }
+
+    function loadNextRandomMission() {
+      game.currentMission = generateRandomMission();
+      game.currentStepIdx = 0;
+      $("wrongDirToast").classList.add("hidden");
+      renderCurrentMission();
+      updateCompassUI();
+    }
+
+    function getCurrentStep() {
+      if (!game.currentMission) return null;
+      return game.currentMission.steps[game.currentStepIdx] || null;
+    }
+
+    function renderCurrentMission() {
+      const m = game.currentMission;
+      const step = getCurrentStep();
+      if (!m || !step) return;
+
+      $("missionNumberBadge").textContent = `랜덤 미션 #${m.number}`;
+      $("stepProgressBadge").textContent = `${game.currentStepIdx + 1} / ${m.steps.length}단계`;
+
+      // 단계 칩 렌더링
+      const chipsWrap = $("stepChipsContainer");
+      chipsWrap.innerHTML = "";
+      m.steps.forEach((s, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "step-chip" + (idx < game.currentStepIdx ? " done" : (idx === game.currentStepIdx ? " active" : ""));
+        const icon = idx < game.currentStepIdx ? "✓ " : (idx === game.currentStepIdx ? "▶ " : "");
+        chip.textContent = `${icon}${idx + 1}. ${DIRECTIONS[s.dir].short} ${formatDistance(s.targetValue)}`;
+        chipsWrap.appendChild(chip);
+      });
+
+      // 현재 지시 문구
+      $("currentCommandText").innerHTML =
+        `<span class="dir-highlight">${formatDirection(step.dir)}</span>으로 ` +
+        `<span class="dist-highlight">${formatDistance(step.targetValue)}</span> 이동!`;
+
+      // 걸음/거리 진행률
+      updateWalkProgressUI();
+    }
+
+    function updateWalkProgressUI(animate = false) {
+      const step = getCurrentStep();
+      if (!step) return;
+
+      const pct = Math.min(100, Math.round((step.doneSteps / step.targetSteps) * 100));
+      $("walkProgressBar").style.width = `${pct}%`;
+      $("walkPercentText").textContent = `${pct}%`;
+
+      if (settings.unit === "m") {
+        const currentM = Math.min(step.targetValue, step.doneSteps * settings.strideLength).toFixed(1);
+        $("walkCurrentText").textContent = `${currentM}m`;
+        $("walkTargetText").textContent = `${step.targetValue}m (${step.doneSteps}/${step.targetSteps}걸음)`;
+      } else {
+        $("walkCurrentText").textContent = `${step.doneSteps}`;
+        $("walkTargetText").textContent = `${step.targetSteps}걸음`;
+      }
+
+      if (animate) {
+        const wrap = $("progressBigWrap");
+        wrap.classList.remove("step-pop");
+        void wrap.offsetWidth;
+        wrap.classList.add("step-pop");
+      }
+    }
+
+    function getActiveHeading() {
+      if (sensor.simActive) return normalizeDeg(sensor.simHeading);
+      return sensor.smoothHeading !== null ? normalizeDeg(sensor.smoothHeading) : 0;
+    }
+
+    function isDirectionAligned() {
+      const step = getCurrentStep();
+      if (!step) return false;
+      const targetDeg = DIRECTIONS[step.dir].deg;
+      const currentDeg = getActiveHeading();
+      const absDiff = Math.abs(getSignedAngleDiff(currentDeg, targetDeg));
+      return absDiff <= settings.angleTolerance;
+    }
+
+    // SVG 부채꼴 경로 생성 (중심 110,110 반지름 96)
+    function describeSectorPath(centerDeg, toleranceDeg) {
+      const cx = 110, cy = 110, r = 95;
+      const startDeg = centerDeg - toleranceDeg - 90;
+      const endDeg = centerDeg + toleranceDeg - 90;
+      const startRad = (startDeg * Math.PI) / 180;
+      const endRad = (endDeg * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(startRad);
+      const y1 = cy + r * Math.sin(startRad);
+      const x2 = cx + r * Math.cos(endRad);
+      const y2 = cy + r * Math.sin(endRad);
+      const largeArc = (toleranceDeg * 2) > 180 ? 1 : 0;
+      return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+    }
+
+    function updateCompassUI() {
+      const step = getCurrentStep();
+      if (!step) return;
+
+      const currentDeg = getActiveHeading();
+      const targetDeg = DIRECTIONS[step.dir].deg;
+      const signedDiff = getSignedAngleDiff(currentDeg, targetDeg);
+      const absDiff = Math.abs(signedDiff);
+      const aligned = absDiff <= settings.angleTolerance;
+
+      // 다이얼 회전: 내가 바라보는 방향이 위쪽(12시 빨간 삼각형)이 되도록 다이얼을 -currentDeg 회전
+      $("compassDial").setAttribute("transform", `rotate(${(-currentDeg).toFixed(1)} 110 110)`);
+      $("targetArrowGroup").setAttribute("transform", `rotate(${targetDeg} 110 110)`);
+      $("targetSectorPath").setAttribute("d", describeSectorPath(targetDeg, settings.angleTolerance));
+
+      // 수치 텍스트
+      const curInt = Math.round(currentDeg);
+      $("liveHeadingText").textContent = `${headingToKoreanName(curInt)} ${curInt}°`;
+      $("targetHeadingText").textContent = `${DIRECTIONS[step.dir].short} ${targetDeg}°`;
+
+      // 상태 배지 및 색상
+      const section = $("compassSection");
+      const pill = $("compassStatusPill");
+
+      if (aligned) {
+        section.classList.remove("misaligned");
+        section.classList.add("aligned");
+        pill.textContent = "✅ 방향 일치! 앞으로 걸어가세요!";
+        $("wrongDirToast").classList.add("hidden");
+      } else {
+        section.classList.remove("aligned");
+        section.classList.add("misaligned");
+        const turnDir = signedDiff > 0 ? "오른쪽으로 ↻" : "왼쪽으로 ↺";
+        pill.textContent = `🧭 ${turnDir} 약 ${Math.round(absDiff)}° 돌리세요`;
+      }
+    }
+
+    function processPlayerStep() {
+      if (!game.active || game.chestOpenPending) return;
+      const step = getCurrentStep();
+      if (!step) return;
+
+      // 방향이 맞는지 확인
+      if (!isDirectionAligned()) {
+        playSound("wrongDir");
+        $("wrongDirToast").classList.remove("hidden");
+        clearTimeout(wrongDirToastTimer);
+        wrongDirToastTimer = setTimeout(() => {
+          $("wrongDirToast").classList.add("hidden");
+        }, 2200);
+        return;
+      }
+
+      // 유효 걸음 증가
+      step.doneSteps += 1;
+      game.totalValidSteps += 1;
+      playSound("step");
+      vibrateDevice(30);
+      updateWalkProgressUI(true);
+
+      // 현재 단계 완료 확인
+      if (step.doneSteps >= step.targetSteps) {
+        if (game.currentStepIdx + 1 < game.currentMission.steps.length) {
+          // 다음 단계로 전환
+          game.currentStepIdx += 1;
+          playSound("stepDone");
+          vibrateDevice([50, 40, 60]);
+          showToast(`✅ ${game.currentStepIdx}단계 완료! 다음 방향을 확인하세요.`);
+          renderCurrentMission();
+          updateCompassUI();
+        } else {
+          // 모든 단계 완료 → 보물상자 자동 발견!
+          onTreasureDiscovered();
+        }
+      }
+    }
+
+    /* =====================================================================
+       보물상자 발견 & 개봉 연출 (-5점 ~ +5점 랜덤)
+       ===================================================================== */
+    function onTreasureDiscovered() {
+      game.chestOpenPending = true;
+      playSound("chestFound");
+      vibrateDevice([80, 50, 120]);
+
+      const modalBox = $("chestModalBox");
+      modalBox.className = "modal-box";
+      $("chestClosedView").classList.remove("hidden");
+      $("chestOpenedView").classList.add("hidden");
+      $("chestModal").classList.remove("hidden");
+    }
+
+    function openTreasureChest() {
+      const randomScore = randInt(-5, 5);
+      const reward = REWARDS[String(randomScore)];
+
+      game.score += reward.score;
+      game.foundCount += 1;
+      game.collection[String(randomScore)] = (game.collection[String(randomScore)] || 0) + 1;
+
+      const pathSummary = game.currentMission.steps
+        .map(s => `${DIRECTIONS[s.dir].short} ${formatDistance(s.targetValue)}`)
+        .join(" → ");
+
+      game.history.push({
+        missionName: `미션 #${game.currentMission.number} (${pathSummary})`,
+        status: "found",
+        delta: reward.score,
+        label: `${reward.emoji} ${reward.name}`
+      });
+
+      updateHUD();
+
+      // UI 반영
+      const modalBox = $("chestModalBox");
+      modalBox.className = `modal-box ${reward.theme}`;
+
+      if (reward.type === "monster") {
+        modalBox.classList.add("screen-shake");
+        playSound("monster");
+        vibrateDevice([150, 60, 150]);
+      } else if (reward.type === "empty") {
+        playSound("empty");
+      } else if (reward.score === 5) {
+        playSound("legend");
+        vibrateDevice([60, 40, 60, 40, 140]);
+      } else {
+        playSound("gem");
+        vibrateDevice(70);
+      }
+
+      $("rewardRarityTag").textContent = reward.rarity;
+      $("rewardRarityTag").style.backgroundColor = reward.tagColor;
+
+      const emojiEl = $("rewardEmoji");
+      emojiEl.textContent = reward.emoji;
+      emojiEl.className = reward.score === 5 ? "reward-emoji legend-glow" : "reward-emoji";
+
+      $("rewardName").textContent = reward.name;
+      $("rewardDesc").textContent = reward.desc;
+
+      const scoreEl = $("rewardScore");
+      if (reward.score > 0) {
+        scoreEl.textContent = `+${reward.score}점`;
+        scoreEl.className = "reward-score score-plus";
+      } else if (reward.score < 0) {
+        scoreEl.textContent = `${reward.score}점`;
+        scoreEl.className = "reward-score score-minus";
+      } else {
+        scoreEl.textContent = "0점";
+        scoreEl.className = "reward-score score-zero";
+      }
+
+      $("btnNextMission").textContent = game.pendingTimeUp
+        ? "🏁 최종 성적표 보기"
+        : "🧭 다음 보물 찾으러 가기!";
+
+      $("chestClosedView").classList.add("hidden");
+      $("chestOpenedView").classList.remove("hidden");
+    }
+
+    function proceedAfterChest() {
+      $("chestModal").classList.add("hidden");
+      game.chestOpenPending = false;
+
+      if (game.pendingTimeUp || game.remainingSec <= 0) {
+        finishGame();
+      } else {
+        loadNextRandomMission();
+      }
+    }
+
+    /* =====================================================================
+       미션 포기 기능
+       ===================================================================== */
+    function handleGiveUpClick() {
+      if (!game.active || game.chestOpenPending) return;
+      const pen = settings.giveUpPenalty;
+      const penMsg = pen < 0
+        ? `포기하면 ${pen}점이 감점되고 바로 새 랜덤 미션이 나옵니다.`
+        : "감점 없이 바로 새로운 랜덤 미션으로 넘어갑니다.";
+
+      openConfirmModal(
+        "이 미션을 포기할까요?",
+        penMsg,
+        () => {
+          game.giveUpCount += 1;
+          game.score += pen;
+          game.history.push({
+            missionName: `미션 #${game.currentMission.number}`,
+            status: "giveup",
+            delta: pen,
+            label: "🏳️ 미션 포기"
+          });
+          updateHUD();
+          showToast("새 보물 미션이 도착했어요!");
+          loadNextRandomMission();
+        },
+        "포기하고 다음으로",
+        "계속 도전하기"
+      );
+    }
+
+    /* =====================================================================
+       게임 종료 & 최종 성적표
+       ===================================================================== */
+    function finishGame() {
+      game.active = false;
+      clearInterval(game.timerInterval);
+      releaseWakeLock();
+      playSound("finish");
+
+      $("gameScreen").classList.add("hidden");
+      $("chestModal").classList.add("hidden");
+      $("resultScreen").classList.remove("hidden");
+
+      $("resTeamName").textContent = game.teamName;
+      $("resFinalScore").textContent = `${game.score}점`;
+      $("resFoundCount").textContent = `${game.foundCount}개`;
+      $("resGiveUpCount").textContent = `${game.giveUpCount}회`;
+      $("resTotalSteps").textContent = `${game.totalValidSteps}걸음`;
+      $("resTotalMeters").textContent = `${(game.totalValidSteps * settings.strideLength).toFixed(1)}m`;
+
+      // 보석/몬스터 컬렉션
+      const colGrid = $("resCollectionGrid");
+      colGrid.innerHTML = "";
+      const keys = Object.keys(game.collection).sort((a, b) => Number(b) - Number(a));
+      if (keys.length === 0) {
+        colGrid.innerHTML = `<span style="color:var(--text-sub); font-size:0.9rem;">아직 발견한 보물이 없습니다.</span>`;
+      } else {
+        keys.forEach(k => {
+          const r = REWARDS[k];
+          const chip = document.createElement("div");
+          chip.className = "collection-chip";
+          chip.textContent = `${r.emoji} ${r.name} ×${game.collection[k]}`;
+          colGrid.appendChild(chip);
+        });
+      }
+
+      // 탐험 기록
+      const histList = $("resHistoryList");
+      histList.innerHTML = "";
+      if (game.history.length === 0) {
+        histList.innerHTML = `<div class="history-item" style="color:var(--text-sub);">기록이 없습니다.</div>`;
+      } else {
+        game.history.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "history-item";
+          const deltaStr = item.delta > 0 ? `+${item.delta}점` : `${item.delta}점`;
+          const color = item.delta > 0 ? "#16a34a" : (item.delta < 0 ? "#dc2626" : "#64748b");
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:800;">${item.label}</div>
+              <div style="font-size:0.78rem; color:var(--text-sub);">${item.missionName}</div>
+            </div>
+            <strong style="color:${color}; white-space:nowrap;">${deltaStr}</strong>
+          `;
+          histList.appendChild(row);
+        });
+      }
+    }
+
+    /* =====================================================================
+       확인 모달 헬퍼
+       ===================================================================== */
+    function openConfirmModal(title, message, onOk, okLabel = "확인", cancelLabel = "취소") {
+      $("confirmTitle").textContent = title;
+      $("confirmMessage").textContent = message;
+      $("btnConfirmOk").textContent = okLabel;
+      $("btnConfirmCancel").textContent = cancelLabel;
+      confirmCallback = onOk;
+      $("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      $("confirmModal").classList.add("hidden");
+      confirmCallback = null;
+    }
+
+    /* =====================================================================
+       이벤트 바인딩 및 초기화
+       ===================================================================== */
+    function bindEvents() {
+      // 헤더 버튼
+      $("btnSoundToggle").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        $("btnSoundToggle").textContent = soundEnabled ? "🔊 소리 ON" : "🔇 소리 OFF";
+      });
+
+      $("btnToggleTeacher").addEventListener("click", () => {
+        if (game.active) {
+          showToast("게임 진행 중에는 교사 설정을 열 수 없습니다.");
+          return;
+        }
+        $("teacherPanel").classList.toggle("hidden");
+      });
+
+      $("btnCloseTeacher").addEventListener("click", () => {
+        $("teacherPanel").classList.add("hidden");
+      });
+
+      // 교사 설정 이벤트
+      document.querySelectorAll('input[name="cfgUnit"]').forEach(r => {
+        r.addEventListener("change", updateDistRangeHelp);
+      });
+
+      $("btnSaveSettings").addEventListener("click", readTeacherFormAndSave);
+
+      $("btnResetSettings").addEventListener("click", () => {
+        openConfirmModal("기본 설정으로 복원할까요?", "모든 교사 설정이 처음 기본값으로 돌아갑니다.", () => {
+          settings = { ...DEFAULT_SETTINGS };
+          saveSettingsToStorage();
+          populateTeacherForm();
+          updateStartSummary();
+          updateMeterThresholdLine();
+          showToast("기본 설정으로 복원되었습니다.");
+        });
+      });
+
+      $("btnExportJson").addEventListener("click", () => {
+        const text = JSON.stringify(settings);
+        $("jsonExchange").value = text;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("설정 코드가 복사되었습니다!"));
+        } else {
+          $("jsonExchange").select();
+          showToast("위 코드를 복사해서 사용하세요.");
+        }
+      });
+
+      $("btnImportJson").addEventListener("click", () => {
+        try {
+          const parsed = JSON.parse($("jsonExchange").value.trim());
+          settings = { ...DEFAULT_SETTINGS, ...parsed };
+          saveSettingsToStorage();
+          populateTeacherForm();
+          updateStartSummary();
+          updateMeterThresholdLine();
+          showToast("설정 코드를 불러왔습니다!");
+        } catch (e) {
+          showToast("올바른 설정 코드(JSON)가 아닙니다.");
+        }
+      });
+
+      // 센서 권한 및 보정 버튼
+      $("btnRequestSensors").addEventListener("click", requestAllSensorPermissions);
+      $("btnCalibrateNorthStart").addEventListener("click", calibrateNorthHere);
+      $("btnCalibrateNorthGame").addEventListener("click", calibrateNorthHere);
+
+      // 시작 / 재시작 버튼
+      $("btnStartGame").addEventListener("click", () => startGame(false));
+      $("btnStartSimMode").addEventListener("click", () => startGame(true));
+      $("btnRestartGame").addEventListener("click", () => {
+        $("resultScreen").classList.add("hidden");
+        $("startScreen").classList.remove("hidden");
+      });
+
+      // 시뮬레이션 조작 버튼
+      $("btnSimTurnLeft").addEventListener("click", () => {
+        sensor.simActive = true;
+        sensor.simHeading = normalizeDeg(sensor.simHeading - 15);
+        updateCompassUI();
+      });
+      $("btnSimTurnRight").addEventListener("click", () => {
+        sensor.simActive = true;
+        sensor.simHeading = normalizeDeg(sensor.simHeading + 15);
+        updateCompassUI();
+      });
+      $("btnSimAlign").addEventListener("click", () => {
+        const step = getCurrentStep();
+        if (!step) return;
+        sensor.simActive = true;
+        sensor.simHeading = DIRECTIONS[step.dir].deg;
+        updateCompassUI();
+      });
+      $("btnSimStep").addEventListener("click", () => {
+        sensor.simActive = true;
+        processPlayerStep();
+      });
+
+      // 포기 & 보물상자 모달
+      $("btnGiveUp").addEventListener("click", handleGiveUpClick);
+      $("btnOpenChest").addEventListener("click", openTreasureChest);
+      $("closedChestEmoji").addEventListener("click", openTreasureChest);
+      $("btnNextMission").addEventListener("click", proceedAfterChest);
+
+      // 확인 모달
+      $("btnConfirmCancel").addEventListener("click", closeConfirmModal);
+      $("btnConfirmOk").addEventListener("click", () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      });
+    }
+
+    // 초기 구동
+    (function init() {
+      checkSecureContext();
+      populateTeacherForm();
+      updateStartSummary();
+      updateMeterThresholdLine();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
